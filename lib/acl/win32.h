@@ -40,11 +40,13 @@ bare_pipe_acl__filetime(const FILETIME *time) {
   return ((uint64_t) time->dwHighDateTime << 32) | time->dwLowDateTime;
 }
 
-// The coarse clock, as process creation times are taken from it.
+// The precise clock, as process creation times are taken from it. The coarse
+// clock trails it by up to a tick, which would date a connection before the
+// creation of a peer that connected as soon as it started.
 static inline uint64_t
 bare_pipe_acl_timestamp(void) {
   FILETIME now;
-  GetSystemTimeAsFileTime(&now);
+  GetSystemTimePreciseAsFileTime(&now);
 
   return bare_pipe_acl__filetime(&now);
 }
